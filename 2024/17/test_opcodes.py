@@ -93,14 +93,47 @@ class OpCodeTes(unittest.TestCase):
     # The out instruction (opcode 5) calculates the value of its combo
     # operand modulo 8, then outputs that value. (If a program outputs
     # multiple values, they are separated by commas.)
+    def test_bxc(self):
+        cpu = ElfComputer()
+
+        cpu.a = 29
+        program = [cpu.out, 3, cpu.out, 4]
+
+        cpu.run(program)
+
+        self.assertEqual([3, 5], cpu.output)
 
     # The bdv instruction (opcode 6) works exactly like the adv
     # instruction except that the result is stored in the B
     # register. (The numerator is still read from the A register.)
+    def test_bdv(self):
+        cpu = ElfComputer()
+
+        x = 67
+        y = 2
+        r = x // (2**y)
+        program = [cpu.bdv, y]
+
+        cpu.a = x
+        cpu.run(program)
+
+        self.assertEqual(r, cpu.b)
 
     # The cdv instruction (opcode 7) works exactly like the adv
     # instruction except that the result is stored in the C
     # register. (The numerator is still read from the A register.)
+    def test_bdv(self):
+        cpu = ElfComputer()
+
+        x = 67
+        y = 2
+        r = x // (2**y)
+        program = [cpu.cdv, y]
+
+        cpu.a = x
+        cpu.run(program)
+
+        self.assertEqual(r, cpu.c)
 
     # If register C contains 9, the program 2,6 would set register B to 1.
 

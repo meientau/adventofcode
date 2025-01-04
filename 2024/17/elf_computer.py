@@ -10,6 +10,7 @@ class ElfComputer():
         self.a = 0
         self.b = 0
         self.c = 0
+        self.output = list()
 
     def run(self, program):
         while 0 <= self.pc < len(program):
@@ -65,16 +66,26 @@ class Jnz(Operation):
         if cpu.a:
             cpu.pc = arg
 
+
 @static_init
 class Bxc(Operation):
     def execute(self, arg, cpu):
         cpu.b ^= cpu.c
 
-@static_init
-class Out(Operation): pass
 
 @static_init
-class Bdv(Operation): pass
+class Out(Operation):
+    def execute(self, arg, cpu):
+        cpu.output.append(arg % 8)
+
 
 @static_init
-class Cdv(Operation): pass
+class Bdv(Operation):
+    def execute(self, arg, cpu):
+        cpu.b = cpu.a // 2**arg
+
+
+@static_init
+class Cdv(Operation):
+    def execute(self, arg, cpu):
+        cpu.c = cpu.a // 2**arg

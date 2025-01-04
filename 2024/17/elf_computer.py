@@ -15,18 +15,18 @@ class ElfComputer():
     def run(self, program):
         while 0 <= self.pc < len(program):
             instruction = program[self.pc]
-            argument = self.interpret_arg(program[self.pc+1])
+            argument = program[self.pc+1]
             self.pc += 2
             self.ops[instruction].execute(argument, self)
 
-    def interpret_arg(self, argument):
+    def combo(self, argument):
         if argument < 4:
             return argument
 
-        if argument >= 7:
+        if argument > 7:
             raise ValueError
 
-        return [self.a, self.b, self.c][argument-4]
+        return [self.a, self.b, self.c, 0][argument-4]
 
 
 def static_init(cls):
@@ -45,7 +45,7 @@ class Operation():
 @static_init
 class Adv(Operation):
     def execute(self, arg, cpu):
-        cpu.a //= 2**arg
+        cpu.a //= 2**cpu.combo(arg)
 
 
 @static_init
@@ -57,7 +57,7 @@ class Bxl(Operation):
 @static_init
 class Bst(Operation):
     def execute(self, arg, cpu):
-        cpu.b = arg % 8
+        cpu.b = cpu.combo(arg) % 8
 
 
 @static_init
@@ -76,7 +76,7 @@ class Bxc(Operation):
 @static_init
 class Out(Operation):
     def execute(self, arg, cpu):
-        cpu.output.append(arg % 8)
+        cpu.output.append(cpu.combo(arg) % 8)
 
 
 @static_init

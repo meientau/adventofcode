@@ -135,12 +135,44 @@ class OpCodeTes(unittest.TestCase):
 
         self.assertEqual(r, cpu.c)
 
-    # If register C contains 9, the program 2,6 would set register B to 1.
+    # If register C contains 9, the program 2,6 would set register B
+    # to 1.
+    def test_01(self):
+        cpu = ElfComputer()
+        cpu.c = 9
+        cpu.run([2, 6])
+        self.assertEqual(1, cpu.b)
 
-    # If register A contains 10, the program 5,0,5,1,5,4 would output 0,1,2.
+    # If register A contains 10, the program 5,0,5,1,5,4 would output
+    # 0,1,2.
+    def test_02(self):
+        cpu = ElfComputer()
+        cpu.a = 10
+        cpu.run([5, 0, 5, 1, 5, 4])
+        self.assertEqual([0, 1, 2], cpu.output)
 
-    # If register A contains 2024, the program 0,1,5,4,3,0 would output 4,2,5,6,7,7,7,7,3,1,0 and leave 0 in register A.
+    # If register A contains 2024, the program 0,1,5,4,3,0 would
+    # output 4,2,5,6,7,7,7,7,3,1,0 and leave 0 in register A.
+    def test_03(self):
+        cpu = ElfComputer()
+        cpu.a = 2024
+        cpu.run([0,1,5,4,3,0])
+        self.assertEqual(0, cpu.a)
+        self.assertEqual([4,2,5,6,7,7,7,7,3,1,0], cpu.output)
 
-    # If register B contains 29, the program 1,7 would set register B to 26.
+    # If register B contains 29, the program 1,7 would set register B
+    # to 26.
+    def test_04(self):
+        cpu = ElfComputer()
+        cpu.b = 29
+        cpu.run([1, 7])
+        self.assertEqual(26, cpu.b)
 
-    # If register B contains 2024 and register C contains 43690, the program 4,0 would set register B to 44354.
+    # If register B contains 2024 and register C contains 43690, the
+    # program 4,0 would set register B to 44354.
+    def test_05(self):
+        cpu = ElfComputer()
+        cpu.b = 2024
+        cpu.c = 43690
+        cpu.run([4, 0])
+        self.assertEqual(44354, cpu.b)

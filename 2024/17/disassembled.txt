@@ -1,0 +1,8 @@
+  bst 4   B <= A % 8
+  bxl 1   B <= B ^ 1
+  cdv 5   C <= A // 2** B
+  adv 3   A <= A // 2** 3
+  bxl 4   B <= B ^ 4
+  bxc 4   B <= B ^ C 
+  out 5   out <<  B % 8
+  jnz 0   A ? PC <= 0

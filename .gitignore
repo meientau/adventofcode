@@ -8,3 +8,4 @@ bin
 obj
 .metadata
 venv
+input.txt

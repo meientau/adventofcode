@@ -9,3 +9,4 @@ obj
 .metadata
 venv
 input.txt
+out

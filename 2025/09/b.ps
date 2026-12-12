@@ -1,0 +1,27 @@
+%!
+
+% /bin/gs -dNOPAUSE -sDEVICE=pngmono -sOutputFile=output.png -g1000x1000 -q -dBATCH b.ps
+% sed '1 s/\([0-9]\+\),\([0-9]\+\)/\1 \2 moveto/ ; 2,$ s/\([0-9]\+\),\([0-9]\+\)/\1 \2 lineto/ ; ' < input.txt > input.ps
+
+.01 .01 scale
+0 setgray
+10 setlinewidth
+
+clippath
+(input.ps) run closepath
+eoclip
+
+gsave
+
+newpath
+49977 97846 moveto
+4363 97846 lineto
+4363 64295 lineto
+49977 64295 lineto
+closepath
+
+false upath clippath infill ==
+
+grestore
+
+showpage

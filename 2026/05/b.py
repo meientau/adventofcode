@@ -3,18 +3,19 @@ import re
 from itertools import product, chain
 
 
-maximum = 9999
+def clamp(new, accu):
+    return accu if new > 9999 else new
 
 def make_append(digit):
     def append_digit(accu):
-        return min(maximum, int(str(accu) + str(digit)))
+        return clamp(int(str(accu) + str(digit)), accu)
 
     return append_digit
 
 
 def make_times(digit):
     def times_digit(accu):
-        return min(maximum, accu * digit)
+        return clamp(accu * digit, accu)
 
     return times_digit
 
@@ -29,7 +30,7 @@ def make_divide(digit):
 def make_replacer(button):
     a, b = button.split('->')
     def replacer(accu):
-        return min(maximum, int(str(accu).replace(a, b)))
+        return clamp(int(str(accu).replace(a, b)), accu)
 
     return replacer
 
@@ -69,24 +70,34 @@ def interpret(sequence):
     return events
 
 
-def evaluate_inner(events):
-    accu = 0
-    for ev in events:
-        accu = ev(accu)
-    return accu
+cache = dict()
+def evaluate_inner(events, accu=0):
+    if not events:
+        return accu
+
+    hash = "".join(str(e) for e in events) + str(accu)
+    if hash in cache:
+        return cache[hash]
+
+    accu = events[0](accu)
+
+    cache[hash] = accu
+    return evaluate_inner(events[1:], accu)
 
 
 def evaluate(sequence):
     events = interpret(sequence)
     return evaluate_inner(events)
 
-def unfold(have_keys, limit=6):
+def unfold(have_keys, limit=4):
     keys = interpret(have_keys.replace(' ', ''))
 
     all_numbers = set()
     for length in range(limit+1):
         for sequence in product(*([keys] * length)):
             all_numbers.add(evaluate_inner(sequence))
+        print(cache)
+
 
     return sum(all_numbers)
 
@@ -197,9 +208,16 @@ class MicrowavetTest(unittest.TestCase):
 
 
     def test_unfold_limited(self):
-        self.assertEqual(4268, unfold("[9] [*9] [/2] [1->9] [oct] [bksp]"))
+        self.assertEqual(4268, unfold("[9] [*9] [/2] [1->9] [oct] [bksp]", 3))
+
+    def test_unfold(self):
+        self.assertEqual(35332647, unfold("[9] [*9] [/2] [1->9] [oct] [bksp]"))
 
     def test_big_limited(self):
+        with open("input.txt") as i:
+            self.assertEqual(15355, unfold(i.read().strip(), 3))
+
+    def test_big(self):
         with open("input.txt") as i:
             self.assertEqual(15355, unfold(i.read().strip()))
 
